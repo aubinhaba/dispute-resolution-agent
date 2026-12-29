@@ -122,12 +122,13 @@ curl -sS localhost:8080/disputes/D-DEMO-1 -H "X-API-Key: $KEY"                  
 
 That claim carries a Luhn-valid PAN, so `PromptSafetyGuard` refuses it before a prompt is built
 and the orchestrator issues a motivated `ESCALATE` itself: a complete decision, with no model
-consulted. Every field comes back carrying where it came from:
+consulted. Its decision fields all come back `ATTESTED`; `disputeId`, echoed from the caller, is
+`UNTRUSTED`. When the model does decide, which takes an API key, the labels split:
 
 ```json
-"rationale":   { "value": "...", "provenance": "MODEL" },
+"decision":    { "value": "REPRESENT", "provenance": "MODEL" },
 "evidenceRefs":{ "value": ["TXN-EVAL-003"], "provenance": "ATTESTED" },
-"disputeId":   { "value": "D-DEMO-1", "provenance": "UNTRUSTED" }
+"disputeId":   { "value": "D-DEMO-2", "provenance": "UNTRUSTED" }
 ```
 
 Resubmitting the same `disputeId` answers `200` and reprocesses nothing; the decision survives a
