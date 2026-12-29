@@ -198,6 +198,7 @@ class OrchestratorServiceTest {
         assertThat(result.citedRulePassages()).isNotEmpty();
         assertThat(result.evidenceRefs()).isNotEmpty();
         assertThat(result.confidence()).isEqualTo(0.95);
+        assertThat(result.agentVersion()).endsWith("+rule-escalated");
     }
 
     @Test
@@ -209,7 +210,8 @@ class OrchestratorServiceTest {
                 .resolve(dispute(12_000L));
 
         assertThat(result.decision()).isEqualTo(Decision.ESCALATE);
-        assertThat(result.rationale()).contains("no attested evidence");
+        assertThat(result.rationale()).contains("no attested evidence")
+                .doesNotContain("No model was consulted");
         assertThat(engine.called).isFalse();
         assertThat(result.citedRulePassages()).containsExactly("[visa-10.4#liability-shift] ...");
         assertThat(result.citedReasonCode()).isEqualTo("10.4");
@@ -259,7 +261,8 @@ class OrchestratorServiceTest {
         DisputeDecision result = service(gatherer, new StubRetriever(List.of("rule")), engine).resolve(polluted);
 
         assertThat(result.decision()).isEqualTo(Decision.ESCALATE);
-        assertThat(result.rationale()).contains("cardholder data detected");
+        assertThat(result.rationale()).contains("cardholder data detected")
+                .contains("No model was consulted");
         assertThat(gatherer.received).isNull();
         assertThat(engine.called).isFalse();
         assertThat(result.rationale()).doesNotContain("4111");
@@ -330,7 +333,7 @@ class OrchestratorServiceTest {
         assertThat(engine.called).isTrue();
         assertThat(result.rationale()).contains("3DS authenticated");
         assertThat(result.evidenceRefs()).containsExactly("TXN-EVAL-001");
-        assertThat(result.agentVersion()).isEqualTo("decision-llm@v1.0.0");
+        assertThat(result.agentVersion()).isEqualTo("decision-llm@v1.0.0+rule-escalated");
     }
 
     @Test

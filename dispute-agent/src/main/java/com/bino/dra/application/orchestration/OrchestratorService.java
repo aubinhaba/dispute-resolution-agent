@@ -72,8 +72,9 @@ public class OrchestratorService {
 
         Optional<String> unsafeField = guard.reject(dispute);
         if (unsafeField.isPresent()) {
-            return escalateWithoutModel(dispute, List.of(),
-                    "cardholder data detected in the " + unsafeField.get());
+            return escalate(dispute, List.of(),
+                    "cardholder data detected in the " + unsafeField.get(),
+                    "No model was consulted on this dispute. Human review required.");
         }
         Dispute safe = guard.neutralise(dispute);
 
@@ -88,11 +89,11 @@ public class OrchestratorService {
         }
 
         if (bundle.isEmpty()) {
-            return escalateWithoutModel(safe, rulePassages, "no attested evidence from the tools");
+            return escalateWithoutDecisionModel(safe, rulePassages, "no attested evidence from the tools");
         }
         // The decision prompt reads an empty file as ACCEPT: a lost narrative must reach a human
         if (!bundle.hasNarrative()) {
-            return escalateWithoutModel(safe, rulePassages,
+            return escalateWithoutDecisionModel(safe, rulePassages,
                     "evidence gathering interrupted (" + bundle.agentVersion() + ")")
                     .withEvidenceRefs(bundle.evidenceRefs());
         }
@@ -161,14 +162,21 @@ public class OrchestratorService {
     private DisputeDecision escalateForOutage(Dispute dispute, List<String> rulePassages,
                                               DependencyUnavailableException outage) {
         log.warn("Dependency outage on dispute {}: {}", dispute.disputeId(), outage.getMessage(), outage);
-        return escalateWithoutModel(dispute, rulePassages, outage.getMessage());
+        return escalateWithoutDecisionModel(dispute, rulePassages, outage.getMessage());
     }
 
-    private DisputeDecision escalateWithoutModel(Dispute dispute, List<String> rulePassages, String reason) {
+    // Says "decision model" only: past the guard, the evidence agent may already have called one
+    private DisputeDecision escalateWithoutDecisionModel(Dispute dispute, List<String> rulePassages,
+                                                         String reason) {
+        return escalate(dispute, rulePassages, reason,
+                "The decision model produced no verdict on this dispute. Human review required.");
+    }
+
+    private DisputeDecision escalate(Dispute dispute, List<String> rulePassages, String reason, String detail) {
         return DisputeDecision.escalation(
                 dispute.disputeId(),
                 reason,
-                "No model was consulted on this dispute. Human review required.",
+                detail,
                 dispute.reasonCode(),
                 rulePassages,
                 agentVersion,
@@ -179,7 +187,7 @@ public class OrchestratorService {
         DisputeDecision attested = proposed.withEvidenceRefs(bundle.evidenceRefs());
 
         return escalationReason(dispute)
-                .map(attested::escalatedBecause)
+                .map(attested::escalatedByRule)
                 .orElse(attested);
     }
 

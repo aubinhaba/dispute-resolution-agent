@@ -102,7 +102,7 @@ between two specifications rather than model errors · [docs/EVALUATION.md](docs
 
 - **A critic is bounded, fails closed, and stays off until measured** — one revision at most, an unusable review escalates, and it ships disabled because a critic can overturn a correct decision · [ADR-0024](docs/adr/ADR-0024-a-bounded-critic-off-until-measured.md)
 
-All twenty-four, each with its rejected alternatives → [`docs/adr/`](docs/adr/README.md)
+All twenty-five, each with its rejected alternatives → [`docs/adr/`](docs/adr/README.md)
 
 ## Run it
 
@@ -115,7 +115,7 @@ curl -sSi -X POST localhost:8080/disputes -H "X-API-Key: $KEY" \
   -H 'Content-Type: application/json' -d '{
     "disputeId":"D-DEMO-1","transactionId":"TXN-EVAL-003","merchantId":"MERCH-ELEC-01",
     "network":"VISA","reasonCode":"10.4","disputedAmountMinorUnits":4500,"currency":"EUR",
-    "raisedAt":"2026-08-20T09:00:00Z","representmentDueBy":"2026-12-20T09:00:00Z",
+    "raisedAt":"2026-08-20T09:00:00Z","representmentDueBy":"2030-12-20T09:00:00Z",
     "issuerClaim":"My card 4111111111111111 was charged without my consent."}'   # 202 Accepted
 curl -sS localhost:8080/disputes/D-DEMO-1 -H "X-API-Key: $KEY"                   # read it back
 ```

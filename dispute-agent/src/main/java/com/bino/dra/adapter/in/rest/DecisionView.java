@@ -23,7 +23,7 @@ public record DecisionView(
         boolean deterministic = isDeterministic(d.agentVersion());
 
         return new DecisionView(
-                label(d.decision(), deterministic),
+                label(d.decision(), deterministic || isEscalatedByRule(d.agentVersion())),
                 label(d.confidence(), deterministic),
                 label(d.rationale(), deterministic),
                 label(d.citedReasonCode(), deterministic),
@@ -35,6 +35,11 @@ public record DecisionView(
 
     private static <T> Provenanced<T> label(T value, boolean deterministic) {
         return deterministic ? Provenanced.attested(value) : Provenanced.model(value);
+    }
+
+    // The rule sets the verdict only: rationale, confidence and reason code are still the model's
+    private static boolean isEscalatedByRule(String agentVersion) {
+        return agentVersion != null && agentVersion.endsWith(DisputeDecision.RULE_ESCALATED_SUFFIX);
     }
 
     private static boolean isDeterministic(String agentVersion) {

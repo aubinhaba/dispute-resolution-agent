@@ -125,4 +125,17 @@ class PromptSafetyGuardTest {
         assertThat(out.raisedAt()).isEqualTo(original.raisedAt());
         assertThat(out.representmentDueBy()).isEqualTo(original.representmentDueBy());
     }
+
+    @Test
+    void screens_the_reason_code_and_the_currency_since_they_reach_the_prompt_as_well() {
+        Dispute pollutedReasonCode = new Dispute(
+                "D-1", "TXN-EVAL-001", "MERCH-ELEC-01", Network.VISA, TEST_PAN,
+                new Money(12_000L, "EUR"), Instant.now(), Instant.now(), "nothing special");
+        Dispute pollutedCurrency = new Dispute(
+                "D-1", "TXN-EVAL-001", "MERCH-ELEC-01", Network.VISA, "10.4",
+                new Money(12_000L, TEST_PAN), Instant.now(), Instant.now(), "nothing special");
+
+        assertThat(guard.reject(pollutedReasonCode)).contains("reason code");
+        assertThat(guard.reject(pollutedCurrency)).contains("currency");
+    }
 }

@@ -32,6 +32,12 @@ public class PromptSafetyGuard {
         if (containsPan(dispute.disputeId())) {
             return Optional.of("dispute identifier");
         }
+        if (containsPan(dispute.reasonCode())) {
+            return Optional.of("reason code");
+        }
+        if (containsPan(dispute.disputedAmount().currency())) {
+            return Optional.of("currency");
+        }
         return Optional.empty();
     }
 

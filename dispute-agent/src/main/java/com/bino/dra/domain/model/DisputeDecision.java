@@ -17,6 +17,8 @@ public record DisputeDecision(
 ) {
     public static final String ESCALATION_PREFIX = "[AUTOMATIC ESCALATION - ";
 
+    public static final String RULE_ESCALATED_SUFFIX = "+rule-escalated";
+
     private static final double NO_CONFIDENCE = 0.0;
 
     public DisputeDecision {
@@ -41,6 +43,11 @@ public record DisputeDecision(
         return new DisputeDecision(disputeId, Decision.ESCALATE, confidence,
                 ESCALATION_PREFIX + reason + "] " + rationale,
                 citedReasonCode, citedRulePassages, evidenceRefs, agentVersion, decidedAt);
+    }
+
+    // The suffix is what lets the audit trail tell a verdict set by code from one set by a model
+    public DisputeDecision escalatedByRule(String reason) {
+        return escalatedBecause(reason).withVersionSuffix(RULE_ESCALATED_SUFFIX);
     }
 
     public DisputeDecision withVersionSuffix(String suffix) {

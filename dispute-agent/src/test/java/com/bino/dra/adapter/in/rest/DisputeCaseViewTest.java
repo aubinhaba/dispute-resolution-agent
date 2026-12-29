@@ -75,4 +75,15 @@ class DisputeCaseViewTest {
                 List.of("[visa-13.1#proof] Proof of delivery"), List.of("TXN-EVAL-003"),
                 agentVersion, WHEN);
     }
+
+    @Test
+    void a_verdict_forced_by_a_business_rule_is_ATTESTED_while_the_analysis_stays_MODEL() {
+        DecisionView view = DecisionView.from(
+                decision("decision-llm@v1.2.0" + DisputeDecision.RULE_ESCALATED_SUFFIX));
+
+        assertThat(view.decision().provenance()).isEqualTo(Provenance.ATTESTED);
+        assertThat(view.confidence().provenance()).isEqualTo(Provenance.MODEL);
+        assertThat(view.rationale().provenance()).isEqualTo(Provenance.MODEL);
+        assertThat(view.citedReasonCode().provenance()).isEqualTo(Provenance.MODEL);
+    }
 }
