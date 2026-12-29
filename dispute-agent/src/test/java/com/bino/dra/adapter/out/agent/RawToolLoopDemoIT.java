@@ -50,7 +50,6 @@ class RawToolLoopDemoIT {
 
         AnthropicChatOptions options = AnthropicChatOptions.builder()
                 .model(model)
-                .temperature(0.0)
                 .maxTokens(2048)
                 .toolCallbacks(tools)
                 .build();

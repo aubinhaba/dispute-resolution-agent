@@ -19,7 +19,10 @@ RUN --mount=type=cache,target=/root/.m2 \
  && cp dispute-agent/target/dispute-agent-*-boot.jar /src/app.jar
 
 FROM eclipse-temurin:21-jre AS model
-ADD https://media.githubusercontent.com/media/spring-projects/spring-ai/refs/heads/main/models/spring-ai-transformers/src/main/resources/onnx/all-MiniLM-L6-v2/model.onnx \
+# Pinned to the tag matching spring-ai.version, and to a digest: a moving branch could swap the
+# model, and with it every vector the rule corpus was indexed and measured with
+ADD --checksum=sha256:e3dde332c13808c718680e7bf74a574e7e5d06f55bd6e1527e51509dcb8206f3 \
+    https://media.githubusercontent.com/media/spring-projects/spring-ai/refs/tags/v2.0.2/models/spring-ai-transformers/src/main/resources/onnx/all-MiniLM-L6-v2/model.onnx \
     /model/all-MiniLM-L6-v2/model.onnx
 
 RUN chmod -R a+rX /model \

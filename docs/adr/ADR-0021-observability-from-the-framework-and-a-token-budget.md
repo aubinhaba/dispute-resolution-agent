@@ -2,6 +2,7 @@
 
 > Status: Accepted
 > Date: 2026-09-09
+> Updated: 2026-12-29 — see [Update](#update-2026-12-29--spring-ai-202-accumulates-usage)
 
 ## Context
 
@@ -66,3 +67,13 @@ Three facts, established by reading the jars before writing any code:
   which lives in a separate Boot module. Without it the autoconfiguration is skipped **silently** —
   no bean, no error, no export. Found through the condition evaluation report (`-Ddebug=true`),
   not by deduction.
+
+## Update 2026-12-29 — Spring AI 2.0.2 accumulates usage
+
+Fact 2 above was true of Spring AI 2.0.0 and no longer is: on the same two-round loop, 2.0.2 returns
+a final response carrying both rounds (250 input tokens, 300 in total) instead of the last one (150,
+180). `GenAiObservabilityIT` caught it on the upgrade.
+
+The decision stands, on a different argument. Reading the final `Usage` would no longer under-count,
+but it arrives once every round is billed, whereas the advisor refuses the next call. Its own count is
+unaffected: it still sees each round separately, and `TokenBudgetIT` still measures 300.

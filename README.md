@@ -56,6 +56,9 @@ flowchart LR
 | Transactional data, investigated by the model | **MCP** tool-calling loop | `EvidenceGatherer` |
 | Scheme rules (stable corpus) | **RAG** with reranking | `RuleRetriever` |
 
+The 15 rule sheets are simplified, hand-written illustrations, not the Visa or Mastercard
+rulebooks · [NOTICE](dispute-agent/src/main/resources/rules/NOTICE.txt)
+
 `OrchestratorService.resolve(Dispute)` is the single entry point and depends only on its driven
 ports — it does not know a language model exists. Its decision logic, escalation included, is covered
 by tests needing no API key, no network and no Spring context; an ArchUnit test keeps frameworks out
@@ -139,8 +142,9 @@ Postgres through Testcontainers.
 The `gen_ai.*` metrics (OpenTelemetry GenAI semantic conventions) are emitted by Spring AI itself;
 the project configures them, exports them over OTLP and proves them against a fake provider, rather
 than writing counters of its own. Two numbers come out of that proof. On a two-round tool loop the
-counter sees 300 tokens where the final response carries 180 — which is why the **per-dispute token
-budget** is an advisor placed after the tool loop rather than a read of the final `Usage`. And on a
+counter sees all 300 tokens, and so does the final `Usage` since Spring AI 2.0.2 — but only once
+everything is billed, which is why the **per-dispute token budget** is an advisor re-entered on every
+round of the tool loop, able to refuse the next call. And on a
 lasting provider outage the fake provider receives **exactly three requests, not nine**: retrying is
 owned by one component, because the SDK was already retrying twice on its own.
 

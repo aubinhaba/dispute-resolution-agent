@@ -76,8 +76,10 @@ class GenAiObservabilityIT {
         assertThat(anthropic.requests()).hasSize(2);
         assertThat(tokens("input") - inputBefore).isEqualTo(250);
         assertThat(tokens("output") - outputBefore).isEqualTo(50);
-        // What motivates TokenBudgetAdvisor: the final response carries only the last round
-        assertThat(response.getMetadata().getUsage().getPromptTokens()).isEqualTo(150);
+        // Since Spring AI 2.0.2 the final response accumulates the rounds (2.0.0 carried only the
+        // last). It still arrives after the loop, too late for TokenBudgetAdvisor to refuse a call
+        assertThat(response.getMetadata().getUsage().getPromptTokens()).isEqualTo(250);
+        assertThat(response.getMetadata().getUsage().getTotalTokens()).isEqualTo(300);
     }
 
     @Test
@@ -103,6 +105,18 @@ class GenAiObservabilityIT {
         chatClientBuilder.build().prompt().user("dispute").call().content();
 
         assertThat(anthropic.requests().getFirst().body()).contains("\"max_tokens\":2048");
+    }
+
+    // The measured 0.85-0.90 was taken with these two values: the defaults must not drift
+    @Test
+    void the_default_model_and_temperature_reach_the_wire() {
+        anthropic.answerText("ok", 10, 5);
+
+        chatClientBuilder.build().prompt().user("dispute").call().content();
+
+        String body = anthropic.requests().getFirst().body();
+        assertThat(body).contains("\"model\":\"claude-haiku-4-5\"");
+        assertThat(body).containsPattern("\"temperature\":0(\\.0)?[,}]");
     }
 
     @Test

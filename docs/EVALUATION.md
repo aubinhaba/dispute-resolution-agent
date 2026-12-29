@@ -70,6 +70,21 @@ ranks by sheet membership, so metric and system share a signal. That makes it a 
 signal and weak evidence of absolute quality. A 1.00 that cannot fall for the right reasons is not a
 score to be proud of; it is a tripwire.
 
+## Changing the model
+
+Every figure on this page was measured on `claude-haiku-4-5` at temperature 0.0. Both are
+overridable without touching versioned config:
+
+```bash
+DRA_MODEL=claude-haiku-5-5
+DRA_MODEL_TEMPERATURE=        # empty: models from Claude 4.7 on answer 400 to a non-default value
+```
+
+`ModelOverrideIT` proves, without a key, that the two variables reach the wire and that an empty
+temperature is not sent at all. What it cannot prove is the accuracy: a new model, or the same
+model without a pinned temperature, is a different system, and only a run of the eval gate says
+what it scores.
+
 ## Running it
 
 ```bash

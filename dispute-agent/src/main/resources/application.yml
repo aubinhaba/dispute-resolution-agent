@@ -17,8 +17,12 @@ spring:
       timeout: 60s
       chat:
         options:
-          model: claude-haiku-4-5
-          temperature: 0.0
+          # Both overridable: a retirement comes with 60 days' notice, and changing model must not
+          # mean editing versioned config under a deadline (see docs/EVALUATION.md)
+          model: ${DRA_MODEL:claude-haiku-4-5}
+          # Set DRA_MODEL_TEMPERATURE to empty for models from Claude 4.7 on: they answer 400 to a
+          # non-default value, and an empty value sends no temperature at all
+          temperature: ${DRA_MODEL_TEMPERATURE:0.0}
           # Per-call output bound; the per-dispute budget is checked between calls (see ADR-0021)
           max-tokens: 2048
 
@@ -66,7 +70,8 @@ dra:
     # Derived from the pin, never copied: two literals could name different versions
     decision-version: "decision-llm@${dra.prompts.decision}"
     evidence-version: "evidence-llm@${dra.prompts.evidence}"
-    # Spring AI's tool-calling loop exposes no turn limit: this is the only bound
+    # Kept although Spring AI 2.0.1 added its own limit: ToolCallRecorder attests this one in the
+    # bundle (budgetExhausted), which a framework-side stop would not
     max-tool-calls: 8
   budget:
     evidence-max-tokens: 40000

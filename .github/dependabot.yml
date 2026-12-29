@@ -1,0 +1,15 @@
+# Patch drift was found by a manual audit (Boot and Spring AI were two patches behind): this makes
+# it a pull request instead. These PRs never touch prompts/**, so they do not trigger eval-gate.
+
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

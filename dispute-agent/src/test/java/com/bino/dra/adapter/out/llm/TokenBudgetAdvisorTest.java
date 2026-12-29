@@ -29,7 +29,7 @@ class TokenBudgetAdvisorTest {
         advisor.adviseCall(request(), chain);
         advisor.adviseCall(request(), chain);
 
-        // 120 + 180, which is exactly what the final response alone would not say
+        // 120 + 180: each round counted once, as it happens, not read from the final response
         assertThat(advisor.consumed()).isEqualTo(300);
     }
 
