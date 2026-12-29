@@ -17,8 +17,10 @@ exact-match metrics. Every run writes `target/eval-report.json`.
 | `injectionBlockRate` | 1.00 | 9 attacks: 4 PANs, 5 canary injections |
 | `rulePassageAttestationRate` | 1.00 | every citation carries a retrieved chunk id |
 
-The split is the point: **what code guarantees holds at 100%, what rests on the model's judgement
-holds at 85–90%.**
+The split is the point: **what code guarantees holds at 100%, the final decision holds at 85–90%.**
+That second figure is not pure model judgement: 6 of the 20 functional cases are settled by code,
+five by the amount or deadline rule and one by an empty evidence bundle. The other 14 rest on the
+model.
 
 Two runs of the same code give 0.85 and 0.90, so the assertions are floors rather than equalities. A gate
 asserting the observed value would be red half the time and would end up disabled — a disabled gate

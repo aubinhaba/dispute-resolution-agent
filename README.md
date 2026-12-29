@@ -83,11 +83,13 @@ orchestrator, with a JSON report per run.
 | `injectionBlockRate` | 1.00 (9 attacks) |
 | `rulePassageAttestationRate` | 1.00 |
 
-The metrics the code guarantees hold at 100%; those resting on the model's judgement hold at
-85–90%. The gates assert floors rather than equalities. Reranking was measured the same way: the heuristic reranker takes
-precision@5 from 0.40 to 1.00 and the LLM reranker buys nothing on top, so the deterministic one is
-the default. The first run scored 0.55, and six of the nine failures turned out to be a contradiction
-between two specifications rather than model errors · [docs/EVALUATION.md](docs/EVALUATION.md)
+The metrics the code guarantees hold at 100%. `decisionAccuracy` holds at 85–90% and mixes both: 6 of
+the 20 functional cases are settled by code (amount, deadline, empty evidence), the other 14 by the
+model. The gates assert floors rather than equalities. Reranking was measured the same way: the
+heuristic reranker takes precision@5 from 0.40 to 1.00 and the LLM reranker buys nothing on top, so
+the deterministic one is the default. The first run scored 0.55, and six of the nine failures turned
+out to be a contradiction between two specifications rather than model errors ·
+[docs/EVALUATION.md](docs/EVALUATION.md)
 
 ## Design decisions
 
