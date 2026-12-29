@@ -55,7 +55,7 @@ jobs:
       - name: Publish the eval report
         # always(): the report from a failing run is the one worth reading
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: eval-report
           path: dispute-agent/target/eval-report.json
